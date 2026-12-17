@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#F8CFC2</color>
+    <color name="field">#FDE6DE</color>
+    <color name="ink">#8E2F17</color>
+    <color name="stamp">#47309A</color>
+</resources>
