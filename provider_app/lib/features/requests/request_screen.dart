@@ -43,6 +43,7 @@ class RequestScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final booking = ref.watch(bookingProvider(bookingId));
     final action = ref.watch(bookingActionProvider(bookingId));
+    final isBusy = booking.isLoading || action.isLoading;
 
     Future<void> refresh() {
       ref.invalidate(bookingsProvider);
@@ -59,7 +60,7 @@ class RequestScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh',
-            onPressed: action.isLoading ? null : refresh,
+            onPressed: isBusy ? null : refresh,
           ),
         ],
       ),
@@ -77,7 +78,7 @@ class RequestScreen extends ConsumerWidget {
         ),
       ),
       bottomNavigationBar: booking.hasValue
-          ? _buildActions(context, ref, booking.requireValue, action)
+          ? _buildActions(context, ref, booking.requireValue, action, isBusy)
           : null,
     );
   }
@@ -87,6 +88,7 @@ class RequestScreen extends ConsumerWidget {
     WidgetRef ref,
     Booking booking,
     AsyncValue<void> action,
+    bool isBusy,
   ) {
     if (booking.status.isClosed) {
       return action.hasError ? ActionBar(error: action.error) : null;
@@ -107,7 +109,7 @@ class RequestScreen extends ConsumerWidget {
             Expanded(
               flex: 2,
               child: OutlinedButton(
-                onPressed: action.isLoading
+                onPressed: isBusy
                     ? null
                     : () => _decline(context, ref, booking),
                 child: const Text('Decline'),
@@ -118,9 +120,7 @@ class RequestScreen extends ConsumerWidget {
           Expanded(
             flex: 3,
             child: FilledButton(
-              onPressed: action.isLoading
-                  ? null
-                  : () => _send(ref, booking, nextAction),
+              onPressed: isBusy ? null : () => _send(ref, booking, nextAction),
               child: Text(action.isLoading ? 'Updating...' : label),
             ),
           ),

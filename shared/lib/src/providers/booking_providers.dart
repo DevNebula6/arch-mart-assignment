@@ -19,7 +19,22 @@ class BookingController extends AsyncNotifier<Booking> {
 
   @override
   Future<Booking> build() {
+    // On the first load, show the booking from the list while waiting.
+    if (!state.hasValue) {
+      final booking = _findInList();
+      if (booking != null) {
+        state = AsyncData(booking);
+        // Back to loading, which keeps the booking as the old value.
+        state = const AsyncLoading();
+      }
+    }
     return ref.watch(bookingRepositoryProvider).getBooking(bookingId);
+  }
+
+  Booking? _findInList() {
+    if (!ref.read(bookingsProvider.exists)) return null;
+    final bookings = ref.read(bookingsProvider).value ?? [];
+    return bookings.where((booking) => booking.id == bookingId).firstOrNull;
   }
 
   void setBooking(Booking booking) => state = AsyncData(booking);

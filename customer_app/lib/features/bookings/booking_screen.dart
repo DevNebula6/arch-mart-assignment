@@ -41,6 +41,7 @@ class BookingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final booking = ref.watch(bookingProvider(bookingId));
     final action = ref.watch(bookingActionProvider(bookingId));
+    final isBusy = booking.isLoading || action.isLoading;
     final canCancel = booking.value?.status == BookingStatus.requested;
 
     Future<void> refresh() {
@@ -58,7 +59,7 @@ class BookingScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh',
-            onPressed: action.isLoading ? null : refresh,
+            onPressed: isBusy ? null : refresh,
           ),
         ],
       ),
@@ -84,7 +85,7 @@ class BookingScreen extends ConsumerWidget {
               error: action.error,
               child: canCancel
                   ? OutlinedButton(
-                      onPressed: action.isLoading
+                      onPressed: isBusy
                           ? null
                           : () => _cancel(context, ref, booking.requireValue),
                       child: Text(
