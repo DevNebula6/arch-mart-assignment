@@ -36,10 +36,12 @@ const providerCopy = CopyColors(
 
 /// Stamps use the same ink on both copies.
 const stampInk = Color(0xFF47309A);
-const stampRed = Color(0xFFB01020);
+const stampRed = Color(0xFF8F0A18);
+
+const cornerRadius = 12.0;
 
 const _corner = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(4)),
+  borderRadius: BorderRadius.all(Radius.circular(cornerRadius)),
 );
 
 ThemeData buildTheme(CopyColors copy) {

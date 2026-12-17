@@ -47,6 +47,7 @@ class FakeBookingRepository implements BookingRepository {
       clientRequestId,
       () => Booking(
         id: 'bk-${bookings.length + 1}',
+        serviceId: 'service-electrical',
         serviceName: 'Electrical check-up',
         slotLabel: '10 AM',
         areaName: 'Bopal',

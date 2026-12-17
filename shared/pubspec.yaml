@@ -23,3 +23,5 @@ flutter:
     - family: Anek Latin
       fonts:
         - asset: assets/fonts/AnekLatin.ttf
+  assets:
+    - assets/images/

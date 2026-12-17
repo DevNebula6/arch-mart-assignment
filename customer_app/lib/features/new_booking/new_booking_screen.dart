@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared/shared.dart';
 
+import '../explore/service_info.dart';
 import 'new_booking_controller.dart';
 import 'option_row.dart';
 
@@ -16,7 +17,11 @@ class NewBookingScreen extends ConsumerWidget {
     final form = ref.watch(newBookingProvider(serviceId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New booking')),
+      appBar: AppBar(
+        title: const Text('New booking'),
+        backgroundColor: ServiceLook.of(serviceId).color,
+        foregroundColor: ServiceLook.onColor,
+      ),
       body: AsyncView(
         value: ref.watch(catalogProvider),
         onRetry: () => ref.invalidate(catalogProvider),
@@ -50,59 +55,60 @@ class _BookingForm extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
     final controller = ref.read(newBookingProvider(serviceId).notifier);
     final service = catalog.findService(serviceId);
     final notes = catalog.notesFor(serviceId);
 
     if (service == null) {
       return const MessageView(
-        icon: Icons.handyman,
+        image: Art.toolbox,
         title: 'This service is not available',
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        Text(service.name, style: textTheme.titleLarge),
-        const SizedBox(height: 2),
-        Text(service.description, style: textTheme.bodyLarge),
-        const SizedBox(height: 20),
-        _SlotPicker(
-          serviceId: serviceId,
-          selected: form.slot,
-          onSelected: controller.selectSlot,
-        ),
-        const SizedBox(height: 16),
-        RuledBox(
-          children: [
-            const FormHeader(title: 'Service area'),
-            for (final area in catalog.areas)
-              OptionRow(
-                label: area.name,
-                selected: form.area?.id == area.id,
-                onTap: () => controller.selectArea(area),
-              ),
-          ],
-        ),
-        if (notes.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          RuledBox(
+        ServiceInfo(service: service),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            spacing: 16,
             children: [
-              const FormHeader(title: 'Issue', trailing: 'Optional'),
-              for (final note in notes)
-                OptionRow(
-                  label: note.label,
-                  selected: form.note?.code == note.code,
-                  // Tapping the ticked issue again clears it.
-                  onTap: () => controller.selectNote(
-                    form.note?.code == note.code ? null : note,
-                  ),
+              _SlotPicker(
+                serviceId: serviceId,
+                selected: form.slot,
+                onSelected: controller.selectSlot,
+              ),
+              RuledBox(
+                children: [
+                  const FormHeader(title: 'Service area'),
+                  for (final area in catalog.areas)
+                    OptionRow(
+                      label: area.name,
+                      selected: form.area?.id == area.id,
+                      onTap: () => controller.selectArea(area),
+                    ),
+                ],
+              ),
+              if (notes.isNotEmpty)
+                RuledBox(
+                  children: [
+                    const FormHeader(title: 'Issue', trailing: 'Optional'),
+                    for (final note in notes)
+                      OptionRow(
+                        label: note.label,
+                        selected: form.note?.code == note.code,
+                        // Tapping the ticked issue again clears it.
+                        onTap: () => controller.selectNote(
+                          form.note?.code == note.code ? null : note,
+                        ),
+                      ),
+                  ],
                 ),
             ],
           ),
-        ],
+        ),
       ],
     );
   }

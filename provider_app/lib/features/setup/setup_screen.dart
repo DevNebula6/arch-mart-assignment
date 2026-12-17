@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared/shared.dart';
 
@@ -32,50 +33,54 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
     return Scaffold(
       backgroundColor: colors.primary,
-      appBar: AppBar(
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-        children: [
-          Text(
-            'Your jobs,\non one card',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: colors.onPrimary,
-              fontSize: 40,
-              height: 1.05,
+      body: AnnotatedRegion(
+        // Light status bar icons on the dark background.
+        value: SystemUiOverlayStyle.light,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 72, 16, 24),
+          children: [
+            const Center(child: ArtImage(Art.toolbox, size: 270)),
+            const SizedBox(height: 16),
+            Text(
+              'Your jobs,\non one card',
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: colors.onPrimary,
+                fontSize: 42,
+                height: 1.05,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Enter the demo ID shown in the Customer app.',
-            style: theme.textTheme.bodyLarge?.copyWith(color: colors.onPrimary),
-          ),
-          const SizedBox(height: 32),
-          RuledBox(
-            shape: TornEdgeBorder(side: BorderSide(color: colors.surface)),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                child: TextField(
-                  controller: _demoId,
-                  autocorrect: false,
-                  enabled: !setup.isLoading,
-                  onSubmitted: (_) => _join(),
-                  style: theme.textTheme.titleMedium,
-                  decoration: InputDecoration(
-                    labelText: 'Demo ID',
-                    labelStyle: theme.textTheme.titleMedium?.copyWith(
-                      color: colors.primary,
+            const SizedBox(height: 12),
+            Text(
+              'Enter the demo ID shown in the Customer app.',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.onPrimary,
+              ),
+            ),
+            const SizedBox(height: 32),
+            RuledBox(
+              shape: TornEdgeBorder(side: BorderSide(color: colors.surface)),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: TextField(
+                    controller: _demoId,
+                    autocorrect: false,
+                    enabled: !setup.isLoading,
+                    onSubmitted: (_) => _join(),
+                    style: theme.textTheme.titleMedium,
+                    decoration: InputDecoration(
+                      labelText: 'Demo ID',
+                      labelStyle: theme.textTheme.titleMedium?.copyWith(
+                        color: colors.primary,
+                      ),
+                      border: InputBorder.none,
                     ),
-                    border: InputBorder.none,
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: ActionBar(
         error: setup.error,

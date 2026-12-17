@@ -12,8 +12,10 @@ class BookingsScreen extends ConsumerWidget {
         refreshWithMessage(context, () => ref.refresh(bookingsProvider.future));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My bookings'),
+      appBar: ArtHeader(
+        title: 'My bookings',
+        message: 'Follow each visit from request to repair.',
+        image: Art.toolbox,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -29,14 +31,14 @@ class BookingsScreen extends ConsumerWidget {
           onRefresh: refresh,
           child: bookings.isEmpty
               ? MessageView(
-                  icon: Icons.event_note,
+                  image: Art.clipboard,
                   title: 'No bookings yet',
                   message: 'Choose a service to request your first visit.',
                   buttonLabel: 'Browse services',
                   onPressed: () => context.go('/explore'),
                 )
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  padding: const EdgeInsets.all(16),
                   children: [
                     for (final booking in bookings)
                       BookingSlip(

@@ -5,6 +5,7 @@ void main() {
   test('reads a booking from the API', () {
     final booking = Booking.fromJson({
       'id': 'bk-1',
+      'serviceId': 'service-electrical',
       'serviceName': 'Electrical check-up',
       'slotLabel': 'Tomorrow, 10:00 AM – 12:00 PM',
       'areaName': 'Bopal, Ahmedabad',

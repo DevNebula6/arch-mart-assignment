@@ -13,6 +13,7 @@ class FakeCatalogRepository implements CatalogRepository {
 /// Holds one booking and checks the version like the real API does.
 class FakeBookingRepository implements BookingRepository {
   Booking booking = _booking(BookingStatus.requested, 1);
+  ApiException? error;
 
   void changeStatus(BookingStatus status) {
     booking = _booking(status, booking.version + 1);
@@ -22,7 +23,10 @@ class FakeBookingRepository implements BookingRepository {
   Future<List<Booking>> getBookings() async => [booking];
 
   @override
-  Future<Booking> getBooking(String id) async => booking;
+  Future<Booking> getBooking(String id) async {
+    if (error != null) throw error!;
+    return booking;
+  }
 
   @override
   Future<Booking> sendAction(
@@ -56,6 +60,7 @@ class FakeBookingRepository implements BookingRepository {
 Booking _booking(BookingStatus status, int version) {
   return Booking(
     id: 'bk-1',
+    serviceId: 'service-electrical',
     serviceName: 'Electrical check-up',
     slotLabel: '10 AM',
     areaName: 'Bopal',

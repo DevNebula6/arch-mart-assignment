@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../theme/service_look.dart';
+
 /// Used for empty and error states. Scrollable so pull to refresh still works.
 class MessageView extends StatelessWidget {
   const MessageView({
     super.key,
-    required this.icon,
+    this.icon = Icons.info_outline,
+    this.image,
     required this.title,
     this.message,
     this.buttonLabel,
@@ -12,6 +15,9 @@ class MessageView extends StatelessWidget {
   });
 
   final IconData icon;
+
+  /// Shown instead of [icon], one of the [Art] pictures.
+  final String? image;
   final String title;
   final String? message;
   final String? buttonLabel;
@@ -28,7 +34,10 @@ class MessageView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: theme.colorScheme.primary),
+            if (image != null)
+              ArtImage(image!, size: 200)
+            else
+              Icon(icon, size: 48, color: theme.colorScheme.primary),
             const SizedBox(height: 16),
             Text(
               title,

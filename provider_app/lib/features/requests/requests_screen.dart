@@ -8,12 +8,16 @@ class RequestsScreen extends ConsumerWidget {
   const RequestsScreen({
     super.key,
     required this.title,
+    required this.message,
+    required this.image,
     required this.emptyTitle,
     required this.emptyMessage,
     required this.filter,
   });
 
   final String title;
+  final String message;
+  final String image;
   final String emptyTitle;
   final String emptyMessage;
   final bool Function(BookingStatus status) filter;
@@ -24,8 +28,10 @@ class RequestsScreen extends ConsumerWidget {
         refreshWithMessage(context, () => ref.refresh(bookingsProvider.future));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
+      appBar: ArtHeader(
+        title: title,
+        message: message,
+        image: image,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -56,7 +62,7 @@ class RequestsScreen extends ConsumerWidget {
                     message: emptyMessage,
                   )
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    padding: const EdgeInsets.all(16),
                     children: [
                       for (final booking in bookings)
                         BookingSlip(

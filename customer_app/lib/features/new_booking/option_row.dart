@@ -43,7 +43,7 @@ class OptionRow extends StatelessWidget {
                     color: isEnabled ? colors.primary : colors.outlineVariant,
                     width: 2,
                   ),
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: selected
                     ? Icon(Icons.check, size: 18, color: colors.onPrimary)

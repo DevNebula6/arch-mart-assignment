@@ -38,6 +38,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/inbox',
                 builder: (_, _) => RequestsScreen(
                   title: 'Visit requests',
+                  message: 'Accept the visits you can take.',
+                  image: Art.clipboard,
                   emptyTitle: 'No new requests',
                   emptyMessage: 'Refresh to check for new visits.',
                   filter: (status) => status == BookingStatus.requested,
@@ -51,6 +53,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/active',
                 builder: (_, _) => RequestsScreen(
                   title: 'Active visits',
+                  message: 'Jobs you have accepted or started.',
+                  image: Art.toolbox,
                   emptyTitle: 'No active visits',
                   emptyMessage: 'Visits you accept will show here.',
                   filter: (status) => status.isActive,
@@ -64,6 +68,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/history',
                 builder: (_, _) => RequestsScreen(
                   title: 'History',
+                  message: 'Every visit that is closed.',
+                  image: Art.stamper,
                   emptyTitle: 'No past visits',
                   emptyMessage: 'Finished and declined visits will show here.',
                   filter: (status) => status.isClosed,

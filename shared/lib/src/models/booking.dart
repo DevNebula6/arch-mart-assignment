@@ -36,6 +36,7 @@ enum BookingAction {
 class Booking {
   const Booking({
     required this.id,
+    required this.serviceId,
     required this.serviceName,
     required this.slotLabel,
     required this.areaName,
@@ -46,6 +47,7 @@ class Booking {
   });
 
   final String id;
+  final String serviceId;
   final String serviceName;
   final String slotLabel;
   final String areaName;
@@ -65,6 +67,7 @@ class Booking {
   factory Booking.fromJson(Map<String, dynamic> json) {
     return Booking(
       id: json['id'],
+      serviceId: json['serviceId'],
       serviceName: json['serviceName'],
       slotLabel: json['slotLabel'],
       areaName: json['areaName'],

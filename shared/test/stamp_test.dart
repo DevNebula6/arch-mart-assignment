@@ -6,32 +6,20 @@ void main() {
   Widget build(BookingStatus status) {
     return MaterialApp(
       theme: buildTheme(customerCopy),
-      home: Center(child: StatusStamp(status)),
+      home: Center(child: AnimatedStatusStamp(status)),
     );
   }
 
-  double scaleOf(WidgetTester tester) {
-    return tester
-        .widget<ScaleTransition>(
-          find.descendant(
-            of: find.byType(StatusStamp),
-            matching: find.byType(ScaleTransition),
-          ),
-        )
-        .scale
-        .value;
-  }
-
-  testWidgets('stamps the card only when the status changes', (tester) async {
+  testWidgets('stamps the new status when it changes', (tester) async {
     await tester.pumpWidget(build(BookingStatus.requested));
-    expect(scaleOf(tester), 1);
+    expect(find.text('REQUESTED'), findsOneWidget);
 
+    // The stamp is still on its way down.
     await tester.pumpWidget(build(BookingStatus.accepted));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('ACCEPTED'), findsOneWidget);
-    expect(scaleOf(tester), greaterThan(1));
+    expect(find.text('REQUESTED'), findsOneWidget);
 
     await tester.pumpAndSettle();
-    expect(scaleOf(tester), 1);
+    expect(find.text('ACCEPTED'), findsOneWidget);
   });
 }

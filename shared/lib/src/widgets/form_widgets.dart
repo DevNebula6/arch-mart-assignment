@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 /// A bordered box with a line between its rows, like a printed form.
 class RuledBox extends StatelessWidget {
   const RuledBox({super.key, required this.children, this.shape});
@@ -18,7 +20,7 @@ class RuledBox extends StatelessWidget {
           shape ??
           RoundedRectangleBorder(
             side: BorderSide(color: colors.outline, width: 1.5),
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(cornerRadius),
           ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,8 +137,16 @@ class TornEdgeBorder extends ShapeBorder {
     }
     return path
       ..lineTo(rect.right, rect.top)
-      ..lineTo(rect.right, rect.bottom)
-      ..lineTo(rect.left, rect.bottom)
+      ..lineTo(rect.right, rect.bottom - cornerRadius)
+      ..arcToPoint(
+        Offset(rect.right - cornerRadius, rect.bottom),
+        radius: const Radius.circular(cornerRadius),
+      )
+      ..lineTo(rect.left + cornerRadius, rect.bottom)
+      ..arcToPoint(
+        Offset(rect.left, rect.bottom - cornerRadius),
+        radius: const Radius.circular(cornerRadius),
+      )
       ..close();
   }
 

@@ -12,7 +12,6 @@ class ReviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final form = ref.watch(newBookingProvider(serviceId));
     final service = ref.watch(catalogProvider).value?.findService(serviceId);
     final submission = form.submission;
@@ -30,17 +29,23 @@ class ReviewScreen extends ConsumerWidget {
           JobCard(
             title: 'Job card',
             copyName: 'Customer copy',
+            serviceId: serviceId,
             serviceName: service?.name ?? '-',
+            heroTag: serviceId,
             time: form.slot?.label ?? 'Not chosen',
             area: form.area?.name ?? 'Not chosen',
             issue: form.note?.label,
             visitFeePaise: service?.visitFeePaise ?? 0,
-            stamp: Stamp(label: 'Not sent', color: theme.colorScheme.primary),
+            stamp: const Stamp(
+              label: 'Not sent',
+              color: ServiceLook.onColor,
+              fontSize: 17,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
             'The visit is confirmed when the provider accepts it.',
-            style: theme.textTheme.bodyLarge,
+            style: Theme.of(context).textTheme.bodyLarge,
           ),
         ],
       ),

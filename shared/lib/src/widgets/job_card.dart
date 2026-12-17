@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/booking.dart';
 import '../models/catalog.dart';
 import '../providers/api_providers.dart';
+import '../theme/service_look.dart';
 import 'form_widgets.dart';
+import 'service_panel.dart';
 import 'stamp.dart';
 
 /// The card that both apps show for one visit.
@@ -13,7 +15,9 @@ class JobCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.copyName,
+    required this.serviceId,
     required this.serviceName,
+    required this.heroTag,
     required this.time,
     required this.area,
     required this.issue,
@@ -25,7 +29,9 @@ class JobCard extends StatelessWidget {
 
   final String title;
   final String copyName;
+  final String serviceId;
   final String serviceName;
+  final String heroTag;
   final String time;
   final String area;
   final String? issue;
@@ -44,15 +50,19 @@ class JobCard extends StatelessWidget {
       ),
       children: [
         FormHeader(title: title, trailing: copyName),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 14, 16),
-          child: Row(
+        ServicePanel(
+          look: ServiceLook.of(serviceId),
+          heroTag: heroTag,
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(serviceName, style: theme.textTheme.headlineSmall),
+              Text(
+                serviceName,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: ServiceLook.onColor,
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(height: 14),
               stamp,
             ],
           ),
@@ -94,12 +104,14 @@ class BookingJobCard extends ConsumerWidget {
     return JobCard(
       title: 'Job card ${booking.cardNumber}',
       copyName: copyName,
+      serviceId: booking.serviceId,
       serviceName: booking.serviceName,
+      heroTag: booking.id,
       time: booking.slotLabel,
       area: booking.areaName,
       issue: catalog?.noteLabel(booking.noteCode) ?? booking.noteCode,
       visitFeePaise: booking.visitFeePaise,
-      stamp: StatusStamp(booking.status),
+      stamp: AnimatedStatusStamp(booking.status),
       progress: progress,
       bookingId: booking.id,
     );
