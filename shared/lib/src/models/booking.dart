@@ -57,6 +57,11 @@ class Booking {
   /// API can reject it if the booking has changed since we loaded it.
   final int version;
 
+  /// The end of the booking ID, short enough to read out.
+  String get cardNumber {
+    return id.substring(id.length > 4 ? id.length - 4 : 0).toUpperCase();
+  }
+
   factory Booking.fromJson(Map<String, dynamic> json) {
     return Booking(
       id: json['id'],
