@@ -1,0 +1,5 @@
+.idea/
+.vscode/
+*.iml
+.dart_tool/
+build/
