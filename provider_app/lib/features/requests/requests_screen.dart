@@ -56,34 +56,17 @@ class RequestsScreen extends ConsumerWidget {
                     message: emptyMessage,
                   )
                 : ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     children: [
                       for (final booking in bookings)
-                        _RequestCard(booking: booking),
+                        BookingSlip(
+                          booking: booking,
+                          onTap: () => context.push('/requests/${booking.id}'),
+                        ),
                     ],
                   ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _RequestCard extends StatelessWidget {
-  const _RequestCard({required this.booking});
-
-  final Booking booking;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        title: Text(booking.serviceName),
-        subtitle: Text('${booking.areaName}\n${booking.slotLabel}'),
-        isThreeLine: true,
-        trailing: StatusChip(booking.status),
-        onTap: () => context.push('/requests/${booking.id}'),
       ),
     );
   }

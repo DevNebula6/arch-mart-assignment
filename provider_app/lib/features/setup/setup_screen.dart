@@ -27,32 +27,62 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final setup = ref.watch(demoSetupProvider);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Join a demo')),
+      backgroundColor: colors.primary,
+      appBar: AppBar(
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
         children: [
-          const Text('Enter the demo ID shown in the Customer app.'),
-          const SizedBox(height: 24),
-          TextField(
-            controller: _demoId,
-            autocorrect: false,
-            enabled: !setup.isLoading,
-            onSubmitted: (_) => _join(),
-            decoration: InputDecoration(
-              labelText: 'Demo ID',
-              border: const OutlineInputBorder(),
-              errorText: setup.hasError ? errorMessage(setup.error!) : null,
-              errorMaxLines: 3,
+          Text(
+            'Your jobs,\non one card',
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: colors.onPrimary,
+              fontSize: 40,
+              height: 1.05,
             ),
           ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: setup.isLoading ? null : _join,
-            child: Text(setup.isLoading ? 'Joining...' : 'Join demo'),
+          const SizedBox(height: 12),
+          Text(
+            'Enter the demo ID shown in the Customer app.',
+            style: theme.textTheme.bodyLarge?.copyWith(color: colors.onPrimary),
+          ),
+          const SizedBox(height: 32),
+          RuledBox(
+            shape: TornEdgeBorder(side: BorderSide(color: colors.surface)),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: TextField(
+                  controller: _demoId,
+                  autocorrect: false,
+                  enabled: !setup.isLoading,
+                  onSubmitted: (_) => _join(),
+                  style: theme.textTheme.titleMedium,
+                  decoration: InputDecoration(
+                    labelText: 'Demo ID',
+                    labelStyle: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.primary,
+                    ),
+                    border: InputBorder.none,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
+      ),
+      bottomNavigationBar: ActionBar(
+        error: setup.error,
+        child: FilledButton(
+          onPressed: setup.isLoading ? null : _join,
+          child: Text(setup.isLoading ? 'Joining...' : 'Join demo'),
+        ),
       ),
     );
   }

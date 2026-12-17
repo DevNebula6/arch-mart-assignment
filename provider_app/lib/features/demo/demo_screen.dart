@@ -10,10 +10,10 @@ class DemoScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Demo')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const DemoIdCard(),
-          const SizedBox(height: 16),
+          const DemoCard(),
+          const SizedBox(height: 20),
           OutlinedButton(
             onPressed: ref.read(demoIdProvider.notifier).clear,
             child: const Text('Join another demo'),

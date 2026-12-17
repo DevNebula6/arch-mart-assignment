@@ -41,6 +41,7 @@ class RequestScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final booking = ref.watch(bookingProvider(bookingId));
     final action = ref.watch(bookingActionProvider(bookingId));
 
     Future<void> refresh() {
@@ -63,53 +64,67 @@ class RequestScreen extends ConsumerWidget {
         ],
       ),
       body: AsyncView(
-        value: ref.watch(bookingProvider(bookingId)),
+        value: booking,
         onRetry: () => ref.invalidate(bookingProvider(bookingId)),
-        builder: (booking) {
-          // The next step the provider can take from this status.
-          final next = switch (booking.status) {
-            BookingStatus.requested => (BookingAction.accept, 'Accept visit'),
-            BookingStatus.accepted => (BookingAction.start, 'Start visit'),
-            BookingStatus.inProgress => (
-              BookingAction.complete,
-              'Complete visit',
-            ),
-            _ => null,
-          };
+        builder: (booking) => RefreshIndicator(
+          onRefresh: refresh,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              BookingJobCard(booking: booking, copyName: 'Provider copy'),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: booking.hasValue
+          ? _buildActions(context, ref, booking.requireValue, action)
+          : null,
+    );
+  }
 
-          return RefreshIndicator(
-            onRefresh: refresh,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: StatusChip(booking.status),
-                ),
-                BookingDetailsCard(booking),
-                const SizedBox(height: 16),
-                if (action.hasError) ...[
-                  Text(errorMessage(action.error!)),
-                  const SizedBox(height: 16),
-                ],
-                if (next case (final nextAction, final label))
-                  FilledButton(
-                    onPressed: action.isLoading
-                        ? null
-                        : () => _send(ref, booking, nextAction),
-                    child: Text(action.isLoading ? 'Updating...' : label),
-                  ),
-                if (booking.status == BookingStatus.requested)
-                  TextButton(
-                    onPressed: action.isLoading
-                        ? null
-                        : () => _decline(context, ref, booking),
-                    child: const Text('Decline request'),
-                  ),
-              ],
+  Widget? _buildActions(
+    BuildContext context,
+    WidgetRef ref,
+    Booking booking,
+    AsyncValue<void> action,
+  ) {
+    if (booking.status.isClosed) {
+      return action.hasError ? ActionBar(error: action.error) : null;
+    }
+
+    // The next step the provider can take from this status.
+    final (nextAction, label) = switch (booking.status) {
+      BookingStatus.requested => (BookingAction.accept, 'Accept visit'),
+      BookingStatus.accepted => (BookingAction.start, 'Start visit'),
+      _ => (BookingAction.complete, 'Complete visit'),
+    };
+
+    return ActionBar(
+      error: action.error,
+      child: Row(
+        children: [
+          if (booking.status == BookingStatus.requested) ...[
+            Expanded(
+              flex: 2,
+              child: OutlinedButton(
+                onPressed: action.isLoading
+                    ? null
+                    : () => _decline(context, ref, booking),
+                child: const Text('Decline'),
+              ),
             ),
-          );
-        },
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            flex: 3,
+            child: FilledButton(
+              onPressed: action.isLoading
+                  ? null
+                  : () => _send(ref, booking, nextAction),
+              child: Text(action.isLoading ? 'Updating...' : label),
+            ),
+          ),
+        ],
       ),
     );
   }

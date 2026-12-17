@@ -92,14 +92,25 @@ class HomeShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: shell.goBranch,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.inbox), label: 'Inbox'),
-          NavigationDestination(icon: Icon(Icons.build), label: 'Active'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'History'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outline,
+              width: 1.5,
+            ),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: shell.goBranch,
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.inbox), label: 'Inbox'),
+            NavigationDestination(icon: Icon(Icons.build), label: 'Active'),
+            NavigationDestination(icon: Icon(Icons.history), label: 'History'),
+          ],
+        ),
       ),
     );
   }

@@ -39,7 +39,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('COMPLETED'), findsOneWidget);
     expect(bookings.booking.status, BookingStatus.completed);
   });
 
@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.text('Accept visit'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('CANCELLED'), findsOneWidget);
     expect(find.textContaining('This booking was changed'), findsOneWidget);
     expect(find.text('Accept visit'), findsNothing);
     expect(bookings.booking.status, BookingStatus.cancelled);
