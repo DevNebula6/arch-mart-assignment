@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared/shared.dart';
 
 import 'new_booking_controller.dart';
+import 'option_row.dart';
 
 class NewBookingScreen extends ConsumerWidget {
   const NewBookingScreen({super.key, required this.serviceId});
@@ -22,13 +23,14 @@ class NewBookingScreen extends ConsumerWidget {
         builder: (catalog) =>
             _BookingForm(serviceId: serviceId, catalog: catalog, form: form),
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
+      bottomNavigationBar: ActionBar(
         child: FilledButton(
           onPressed: form.isComplete
               ? () => context.push('/book/$serviceId/review')
               : null,
-          child: const Text('Review visit'),
+          child: Text(
+            form.isComplete ? 'Review visit' : 'Choose a time and area',
+          ),
         ),
       ),
     );
@@ -48,6 +50,7 @@ class _BookingForm extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
     final controller = ref.read(newBookingProvider(serviceId).notifier);
     final service = catalog.findService(serviceId);
     final notes = catalog.notesFor(serviceId);
@@ -60,39 +63,42 @@ class _BookingForm extends ConsumerWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
-        Text(service.name, style: Theme.of(context).textTheme.headlineSmall),
-        Text(service.description),
-        const _SectionTitle('Time'),
+        Text(service.name, style: textTheme.titleLarge),
+        const SizedBox(height: 2),
+        Text(service.description, style: textTheme.bodyLarge),
+        const SizedBox(height: 20),
         _SlotPicker(
           serviceId: serviceId,
           selected: form.slot,
           onSelected: controller.selectSlot,
         ),
-        const _SectionTitle('Service area'),
-        Wrap(
-          spacing: 8,
+        const SizedBox(height: 16),
+        RuledBox(
           children: [
+            const FormHeader(title: 'Service area'),
             for (final area in catalog.areas)
-              ChoiceChip(
-                label: Text(area.name),
+              OptionRow(
+                label: area.name,
                 selected: form.area?.id == area.id,
-                onSelected: (_) => controller.selectArea(area),
+                onTap: () => controller.selectArea(area),
               ),
           ],
         ),
         if (notes.isNotEmpty) ...[
-          const _SectionTitle('Issue (optional)'),
-          Wrap(
-            spacing: 8,
+          const SizedBox(height: 16),
+          RuledBox(
             children: [
+              const FormHeader(title: 'Issue', trailing: 'Optional'),
               for (final note in notes)
-                ChoiceChip(
-                  label: Text(note.label),
+                OptionRow(
+                  label: note.label,
                   selected: form.note?.code == note.code,
-                  onSelected: (selected) =>
-                      controller.selectNote(selected ? note : null),
+                  // Tapping the ticked issue again clears it.
+                  onTap: () => controller.selectNote(
+                    form.note?.code == note.code ? null : note,
+                  ),
                 ),
             ],
           ),
@@ -115,39 +121,36 @@ class _SlotPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AsyncView(
-      value: ref.watch(slotsProvider(serviceId)),
-      onRetry: () => ref.invalidate(slotsProvider(serviceId)),
-      builder: (slots) {
-        if (slots.isEmpty) return const Text('No times available right now.');
-        return Wrap(
-          spacing: 8,
-          children: [
-            for (final slot in slots)
-              ChoiceChip(
-                label: Text(
-                  slot.available ? slot.label : '${slot.label} (full)',
+    return RuledBox(
+      children: [
+        const FormHeader(title: 'Time'),
+        AsyncView(
+          value: ref.watch(slotsProvider(serviceId)),
+          onRetry: () => ref.invalidate(slotsProvider(serviceId)),
+          loading: const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Loading times...'),
+          ),
+          builder: (slots) => Column(
+            children: [
+              if (slots.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('No times available right now.'),
                 ),
-                selected: selected?.id == slot.id,
-                onSelected: slot.available ? (_) => onSelected(slot) : null,
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+              for (final slot in slots) ...[
+                if (slot != slots.first) const Divider(),
+                OptionRow(
+                  label: slot.label,
+                  selected: selected?.id == slot.id,
+                  note: slot.available ? null : 'Full',
+                  onTap: slot.available ? () => onSelected(slot) : null,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

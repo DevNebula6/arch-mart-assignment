@@ -12,6 +12,7 @@ class ReviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     final form = ref.watch(newBookingProvider(serviceId));
     final service = ref.watch(catalogProvider).value?.findService(serviceId);
     final submission = form.submission;
@@ -24,49 +25,29 @@ class ReviewScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Review your visit')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DetailRow(label: 'Service', value: service?.name ?? '-'),
-                  DetailRow(label: 'Time', value: form.slot?.label ?? '-'),
-                  DetailRow(
-                    label: 'Service area',
-                    value: form.area?.name ?? '-',
-                  ),
-                  DetailRow(
-                    label: 'Issue',
-                    value: form.note?.label ?? 'Not specified',
-                  ),
-                  if (service != null)
-                    DetailRow(
-                      label: 'Visit fee',
-                      value: formatFee(service.visitFeePaise),
-                    ),
-                ],
-              ),
-            ),
+          JobCard(
+            title: 'Job card',
+            copyName: 'Customer copy',
+            serviceName: service?.name ?? '-',
+            time: form.slot?.label ?? 'Not chosen',
+            area: form.area?.name ?? 'Not chosen',
+            issue: form.note?.label,
+            visitFeePaise: service?.visitFeePaise ?? 0,
+            stamp: Stamp(label: 'Not sent', color: theme.colorScheme.primary),
           ),
           const SizedBox(height: 16),
-          const Text('The visit is confirmed when the provider accepts it.'),
+          Text(
+            'The visit is confirmed when the provider accepts it.',
+            style: theme.textTheme.bodyLarge,
+          ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (submission.hasError) ...[
-              Text(errorMessage(submission.error!)),
-              const SizedBox(height: 12),
-            ],
-            if (form.isComplete)
-              FilledButton(
+      bottomNavigationBar: ActionBar(
+        error: submission.error,
+        child: form.isComplete
+            ? FilledButton(
                 onPressed: submission.isLoading
                     ? null
                     : ref.read(newBookingProvider(serviceId).notifier).submit,
@@ -76,13 +57,10 @@ class ReviewScreen extends ConsumerWidget {
                   _ => 'Request visit',
                 }),
               )
-            else
-              FilledButton(
+            : FilledButton(
                 onPressed: () => context.pop(),
                 child: const Text('Choose another time'),
               ),
-          ],
-        ),
       ),
     );
   }

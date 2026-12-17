@@ -9,7 +9,7 @@ class ExploreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a home visit')),
+      appBar: AppBar(title: const Text('What needs fixing?')),
       body: AsyncView(
         value: ref.watch(catalogProvider),
         onRetry: () => ref.invalidate(catalogProvider),
@@ -23,8 +23,13 @@ class ExploreScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              for (final service in catalog.services)
-                _ServiceCard(service: service),
+              RuledBox(
+                children: [
+                  const FormHeader(title: 'Service', trailing: 'Visit fee'),
+                  for (final service in catalog.services)
+                    _ServiceRow(service: service),
+                ],
+              ),
             ],
           );
         },
@@ -33,20 +38,55 @@ class ExploreScreen extends ConsumerWidget {
   }
 }
 
-class _ServiceCard extends StatelessWidget {
-  const _ServiceCard({required this.service});
+class _ServiceRow extends StatelessWidget {
+  const _ServiceRow({required this.service});
 
   final Service service;
 
+  IconData get _icon => switch (service.category) {
+    'Electrical' => Icons.electrical_services,
+    'Plumbing' => Icons.plumbing,
+    'Carpentry' => Icons.carpenter,
+    _ => Icons.handyman,
+  };
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        title: Text(service.name),
-        subtitle: Text(service.description),
-        trailing: Text(formatFee(service.visitFeePaise)),
-        onTap: () => context.push('/book/${service.id}'),
+    final theme = Theme.of(context);
+
+    return InkWell(
+      onTap: () => context.push('/book/${service.id}'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(_icon, size: 32, color: theme.colorScheme.primary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(service.name, style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 2),
+                  Text(service.description, style: theme.textTheme.bodyMedium),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  formatFee(service.visitFeePaise),
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Icon(Icons.arrow_forward, color: theme.colorScheme.primary),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

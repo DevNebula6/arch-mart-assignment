@@ -39,7 +39,9 @@ class BookingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final booking = ref.watch(bookingProvider(bookingId));
     final action = ref.watch(bookingActionProvider(bookingId));
+    final canCancel = booking.value?.status == BookingStatus.requested;
 
     Future<void> refresh() {
       ref.invalidate(bookingsProvider);
@@ -61,38 +63,37 @@ class BookingScreen extends ConsumerWidget {
         ],
       ),
       body: AsyncView(
-        value: ref.watch(bookingProvider(bookingId)),
+        value: booking,
         onRetry: () => ref.invalidate(bookingProvider(bookingId)),
         builder: (booking) => RefreshIndicator(
           onRefresh: refresh,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: StatusChip(booking.status),
+              BookingJobCard(
+                booking: booking,
+                copyName: 'Customer copy',
+                progress: BookingProgress(status: booking.status),
               ),
-              BookingProgress(status: booking.status),
-              const SizedBox(height: 16),
-              BookingDetailsCard(booking),
-              const SizedBox(height: 16),
-              if (action.hasError) ...[
-                Text(errorMessage(action.error!)),
-                const SizedBox(height: 16),
-              ],
-              if (booking.status == BookingStatus.requested)
-                TextButton(
-                  onPressed: action.isLoading
-                      ? null
-                      : () => _cancel(context, ref, booking),
-                  child: Text(
-                    action.isLoading ? 'Cancelling...' : 'Cancel visit',
-                  ),
-                ),
             ],
           ),
         ),
       ),
+      bottomNavigationBar: canCancel || action.hasError
+          ? ActionBar(
+              error: action.error,
+              child: canCancel
+                  ? OutlinedButton(
+                      onPressed: action.isLoading
+                          ? null
+                          : () => _cancel(context, ref, booking.requireValue),
+                      child: Text(
+                        action.isLoading ? 'Cancelling...' : 'Cancel visit',
+                      ),
+                    )
+                  : null,
+            )
+          : null,
     );
   }
 }

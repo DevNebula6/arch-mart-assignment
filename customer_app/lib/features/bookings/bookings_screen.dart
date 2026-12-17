@@ -36,33 +36,16 @@ class BookingsScreen extends ConsumerWidget {
                   onPressed: () => context.go('/explore'),
                 )
               : ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
                     for (final booking in bookings)
-                      _BookingCard(booking: booking),
+                      BookingSlip(
+                        booking: booking,
+                        onTap: () => context.go('/bookings/${booking.id}'),
+                      ),
                   ],
                 ),
         ),
-      ),
-    );
-  }
-}
-
-class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking});
-
-  final Booking booking;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        title: Text(booking.serviceName),
-        subtitle: Text('${booking.areaName}\n${booking.slotLabel}'),
-        isThreeLine: true,
-        trailing: StatusChip(booking.status),
-        onTap: () => context.go('/bookings/${booking.id}'),
       ),
     );
   }

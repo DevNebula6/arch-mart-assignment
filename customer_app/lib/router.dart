@@ -88,21 +88,32 @@ class HomeShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) => shell.goBranch(
-          index,
-          // Tapping the open tab again goes back to its first screen.
-          initialLocation: index == shell.currentIndex,
-        ),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
-          NavigationDestination(
-            icon: Icon(Icons.event_note),
-            label: 'Bookings',
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outline,
+              width: 1.5,
+            ),
           ),
-          NavigationDestination(icon: Icon(Icons.link), label: 'Demo'),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (index) => shell.goBranch(
+            index,
+            // Tapping the open tab again goes back to its first screen.
+            initialLocation: index == shell.currentIndex,
+          ),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
+            NavigationDestination(
+              icon: Icon(Icons.event_note),
+              label: 'Bookings',
+            ),
+            NavigationDestination(icon: Icon(Icons.link), label: 'Demo'),
+          ],
+        ),
       ),
     );
   }

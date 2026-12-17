@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared/shared.dart';
 
 import 'router.dart';
 
@@ -10,7 +11,7 @@ class CustomerApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'Visit Customer',
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF1B3A2D)),
+      theme: buildTheme(customerCopy),
       routerConfig: ref.watch(routerProvider),
     );
   }
