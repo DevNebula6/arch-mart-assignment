@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared/shared.dart';
+
+class RequestScreen extends ConsumerWidget {
+  const RequestScreen({super.key, required this.bookingId});
+
+  final String bookingId;
+
+  void _send(WidgetRef ref, Booking booking, BookingAction action) {
+    ref
+        .read(bookingActionProvider(bookingId).notifier)
+        .send(action, booking.version);
+  }
+
+  Future<void> _decline(
+    BuildContext context,
+    WidgetRef ref,
+    Booking booking,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Decline this request?'),
+        content: const Text('The customer will see that it was declined.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep request'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Decline'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    _send(ref, booking, BookingAction.decline);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final action = ref.watch(bookingActionProvider(bookingId));
+
+    Future<void> refresh() {
+      ref.invalidate(bookingsProvider);
+      return refreshWithMessage(
+        context,
+        () => ref.refresh(bookingProvider(bookingId).future),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Visit details'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: action.isLoading ? null : refresh,
+          ),
+        ],
+      ),
+      body: AsyncView(
+        value: ref.watch(bookingProvider(bookingId)),
+        onRetry: () => ref.invalidate(bookingProvider(bookingId)),
+        builder: (booking) {
+          // The next step the provider can take from this status.
+          final next = switch (booking.status) {
+            BookingStatus.requested => (BookingAction.accept, 'Accept visit'),
+            BookingStatus.accepted => (BookingAction.start, 'Start visit'),
+            BookingStatus.inProgress => (
+              BookingAction.complete,
+              'Complete visit',
+            ),
+            _ => null,
+          };
+
+          return RefreshIndicator(
+            onRefresh: refresh,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: StatusChip(booking.status),
+                ),
+                BookingDetailsCard(booking),
+                const SizedBox(height: 16),
+                if (action.hasError) ...[
+                  Text(errorMessage(action.error!)),
+                  const SizedBox(height: 16),
+                ],
+                if (next case (final nextAction, final label))
+                  FilledButton(
+                    onPressed: action.isLoading
+                        ? null
+                        : () => _send(ref, booking, nextAction),
+                    child: Text(action.isLoading ? 'Updating...' : label),
+                  ),
+                if (booking.status == BookingStatus.requested)
+                  TextButton(
+                    onPressed: action.isLoading
+                        ? null
+                        : () => _decline(context, ref, booking),
+                    child: const Text('Decline request'),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
