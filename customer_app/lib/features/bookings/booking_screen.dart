@@ -50,7 +50,16 @@ class BookingScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Track your visit')),
+      appBar: AppBar(
+        title: const Text('Track your visit'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+            onPressed: action.isLoading ? null : refresh,
+          ),
+        ],
+      ),
       body: AsyncView(
         value: ref.watch(bookingProvider(bookingId)),
         onRetry: () => ref.invalidate(bookingProvider(bookingId)),
@@ -71,11 +80,6 @@ class BookingScreen extends ConsumerWidget {
                 Text(errorMessage(action.error!)),
                 const SizedBox(height: 16),
               ],
-              if (!booking.status.isClosed)
-                FilledButton(
-                  onPressed: action.isLoading ? null : refresh,
-                  child: const Text('Refresh booking'),
-                ),
               if (booking.status == BookingStatus.requested)
                 TextButton(
                   onPressed: action.isLoading
